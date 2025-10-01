@@ -1,13 +1,15 @@
 package algeo;
 
-import algeo.modules.ModuleContoh;
+import algeo.Matrix.Matrix;
+import algeo.Matrix.MatrixUtils;
+import algeo.Matrix.RowOperation;
 
 public class App {
     public static void main(String[] args) {
-        ModuleContoh m = new ModuleContoh();
-        
-        System.out.println("Hai");
-        m.halo();
+        Matrix A = new Matrix(new double[][] {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
+        A = RowOperation.columnReduce(A, 0, 0);
+        A = RowOperation.columnReduce(A, 1, 1);
+        MatrixUtils.printMatrix(A);
     }    
 }
 
