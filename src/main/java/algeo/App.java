@@ -1,15 +1,18 @@
 package algeo;
 
+import java.util.Scanner;
+
 import algeo.Matrix.Matrix;
 import algeo.Matrix.MatrixUtils;
 import algeo.Matrix.RowOperation;
+import algeo.Matrix.LinearSystemSolver;
 
 public class App {
     public static void main(String[] args) {
-        Matrix A = new Matrix(new double[][] {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}});
-        A = RowOperation.columnReduce(A, 0, 0);
-        A = RowOperation.columnReduce(A, 1, 1);
-        MatrixUtils.printMatrix(A);
+        Scanner stdin = new Scanner(System.in);
+        Matrix A = MatrixUtils.readMatrix(stdin);
+        Matrix result = LinearSystemSolver.gaussElimination(A);
+        MatrixUtils.printMatrix(result);
     }    
 }
 

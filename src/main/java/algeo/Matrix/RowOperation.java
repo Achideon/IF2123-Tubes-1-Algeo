@@ -74,7 +74,7 @@ public class RowOperation {
         return result;
     }
 
-    public static Matrix columnReduce(Matrix matrix, int colIdx, int leadingOneRowIdx){
+    public static Matrix columnReduce(Matrix matrix, int colIdx, int leadingOneRowIdx, boolean goForward){
         Matrix result = matrix.copyMatrix();
         int rowEff = matrix.getRowEff();
         int colEff = matrix.getColEff();
@@ -93,10 +93,20 @@ public class RowOperation {
         }
 
         if(!foundNonZero) return null;
-        for(int rowIdx = leadingOneRowIdx + 1; rowIdx < rowEff; rowIdx++){
-            double elmt = result.getElmt(rowIdx, colIdx);
-            result = sumScaledRow(result, rowIdx, leadingOneRowIdx, -elmt);
+
+        if(goForward){
+            for(int rowIdx = leadingOneRowIdx + 1; rowIdx < rowEff; rowIdx++){
+                double elmt = result.getElmt(rowIdx, colIdx);
+                result = sumScaledRow(result, rowIdx, leadingOneRowIdx, -elmt);
+            }
         }
+        else{
+           for(int rowIdx = leadingOneRowIdx - 1; rowIdx >= 0; rowIdx--){
+                double elmt = result.getElmt(rowIdx, colIdx);
+                result = sumScaledRow(result, rowIdx, leadingOneRowIdx, -elmt);
+            } 
+        }
+
         return result;
     }
 }
