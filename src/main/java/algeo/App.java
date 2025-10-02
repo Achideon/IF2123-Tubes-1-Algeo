@@ -11,7 +11,7 @@ public class App {
     public static void main(String[] args) {
         Scanner stdin = new Scanner(System.in);
         Matrix A = MatrixUtils.readMatrix(stdin);
-        Matrix result = LinearSystemSolver.gaussElimination(A);
+        Matrix result = LinearSystemSolver.gaussJordanElimination(A);
         MatrixUtils.printMatrix(result);
     }    
 }

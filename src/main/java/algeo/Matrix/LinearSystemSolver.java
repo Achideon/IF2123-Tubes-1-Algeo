@@ -10,12 +10,13 @@ public class LinearSystemSolver {
         int rowEff = matrix.getRowEff();
         int colEff = matrix.getColEff();
         Matrix result = matrix.copyMatrix();
+
+        int leadingOneRowIdx = 0;
         for(int colIdx = 0; colIdx < colEff - 1; colIdx++){
-            int leadingOneRowIdx = colIdx;
-            boolean goForward = true;
-            Matrix reduced = RowOperation.columnReduce(result, colIdx, leadingOneRowIdx, goForward);
+            Matrix reduced = RowOperation.columnReduce(result, colIdx, leadingOneRowIdx);
             if(reduced != null){
                 result = reduced;
+                leadingOneRowIdx++;
             }
         }
         return result;

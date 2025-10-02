@@ -44,7 +44,7 @@ public class RowOperation {
         for(int colIdx = 0; colIdx < colEff; colIdx++){
             double temp = result.getElmt(rowIdx1, colIdx);
             result.setElmt(rowIdx1, colIdx, result.getElmt(rowIdx2, colIdx));
-            result.setElmt(rowIdx1, colIdx, temp);
+            result.setElmt(rowIdx2, colIdx, temp);
         }
 
         return result;
@@ -74,7 +74,7 @@ public class RowOperation {
         return result;
     }
 
-    public static Matrix columnReduce(Matrix matrix, int colIdx, int leadingOneRowIdx, boolean goForward){
+    public static Matrix columnReduce(Matrix matrix, int colIdx, int leadingOneRowIdx){
         Matrix result = matrix.copyMatrix();
         int rowEff = matrix.getRowEff();
         int colEff = matrix.getColEff();
@@ -94,17 +94,9 @@ public class RowOperation {
 
         if(!foundNonZero) return null;
 
-        if(goForward){
-            for(int rowIdx = leadingOneRowIdx + 1; rowIdx < rowEff; rowIdx++){
-                double elmt = result.getElmt(rowIdx, colIdx);
-                result = sumScaledRow(result, rowIdx, leadingOneRowIdx, -elmt);
-            }
-        }
-        else{
-           for(int rowIdx = leadingOneRowIdx - 1; rowIdx >= 0; rowIdx--){
-                double elmt = result.getElmt(rowIdx, colIdx);
-                result = sumScaledRow(result, rowIdx, leadingOneRowIdx, -elmt);
-            } 
+        for(int rowIdx = leadingOneRowIdx + 1; rowIdx < rowEff; rowIdx++){
+            double elmt = result.getElmt(rowIdx, colIdx);
+            result = sumScaledRow(result, rowIdx, leadingOneRowIdx, -elmt);
         }
 
         return result;
