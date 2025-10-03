@@ -65,7 +65,7 @@ public class Matrix {
 
     public Matrix addMatrix(Matrix M1, Matrix M2) {
         if (M1.getRowEff() != M2.getRowEff() || M1.getColEff() != M2.getColEff()) {
-            throw new IllegalArgumentException("Matriks harus memiliki ukuran yang sama.");
+            throw new IllegalArgumentException("Matrix.addMatrix: Matriks harus memiliki ukuran yang sama.");
         }
         Matrix result = new Matrix(M1.getRowEff(), M1.getColEff());
         for (int i = 0; i < M1.getRowEff(); i++) {
@@ -78,7 +78,7 @@ public class Matrix {
 
     public Matrix subMatrix(Matrix M1, Matrix M2) {
         if (M1.getRowEff() != M2.getRowEff() || M1.getColEff() != M2.getColEff()) {
-            throw new IllegalArgumentException("Matriks harus memiliki ukuran yang sama.");
+            throw new IllegalArgumentException("Matrix.subMatrix: Matriks harus memiliki ukuran yang sama.");
         }
         Matrix result = new Matrix(M1.getRowEff(), M1.getColEff());
         for (int i = 0; i < M1.getRowEff(); i++) {
@@ -91,7 +91,7 @@ public class Matrix {
 
     public Matrix multiplyMatrix(Matrix M1, Matrix M2) {
         if (M1.getColEff() != M2.getRowEff()) {
-            throw new IllegalArgumentException("Kolom dari matriks pertama harus sama dengan jumlah baris matriks kedua.");
+            throw new IllegalArgumentException("Matrix.multiplyMatrix: Kolom dari matriks pertama harus sama dengan jumlah baris matriks kedua.");
         }
         Matrix result = new Matrix(M1.getRowEff(), M2.getColEff());
         for (int i = 0; i < M1.getRowEff(); i++) {
@@ -113,6 +113,31 @@ public class Matrix {
                 result.setElmt(i, j, this.data[i][j] * scalar);
             }
         }
+        return result;
+    }
+
+    public Matrix augment(Matrix other){
+        if(this.getRowEff() != other.getRowEff()){
+            throw new IllegalArgumentException("Matrix.augment: jumlah baris matriks harus sama");
+        }
+
+        int rowEff = this.getRowEff();
+        int colEff1 = this.getColEff();
+        int colEff2 = other.getColEff();
+
+        Matrix result = new Matrix(rowEff, colEff1 + colEff2);
+        for(int i = 0; i < rowEff; i++){
+            for(int j = 0; j < colEff1; j++){
+                result.setElmt(i, j, this.getElmt(i, j));
+            }
+        }
+
+        for(int i = 0; i < rowEff; i++){
+            for(int j = 0; j < colEff2; j++){
+                result.setElmt(i, j + colEff1, other.getElmt(i, j));
+            }
+        }
+        
         return result;
     }
 
