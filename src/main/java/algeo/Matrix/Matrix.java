@@ -214,4 +214,21 @@ public class Matrix {
         return true;
     }
 
+    public Matrix minor(int row, int col){
+        Matrix result = new Matrix(rowEff - 1, colEff - 1);
+        int curR = 0, curC;
+        for(int i = 0; i < rowEff; i++){
+            if(i != row){
+                curC = 0;
+                for(int j = 0; j < colEff; j++){
+                    if(j != col){
+                        result.setElmt(curR, curC, data[i][j]);
+                        curC++;
+                    }
+                }
+                curR++;
+            }
+        }
+        return result;
+    }
 }
