@@ -2,18 +2,19 @@ package algeo;
 
 import java.util.Scanner;
 
+import algeo.Matrix.LinearSystemSolver;
 import algeo.Matrix.Matrix;
 import algeo.Matrix.MatrixUtils;
-import algeo.Matrix.RowOperation;
-import algeo.Matrix.LinearSystemSolver;
 
 public class App {
     public static void main(String[] args) {
         Scanner stdin = new Scanner(System.in);
         Matrix A = MatrixUtils.readMatrix(stdin);
-        Matrix result = LinearSystemSolver.gaussJordanElimination(A);
-        MatrixUtils.printMatrix(result);
-    }    
+        Matrix gaussJordanResult = LinearSystemSolver.gaussJordanElimination(A);
+        Matrix cramerResult = LinearSystemSolver.cramerRule(A);
+        MatrixUtils.printMatrix(gaussJordanResult);
+        MatrixUtils.printMatrix(cramerResult);
+    }
 }
 
 // ====== MAIN GUI EXAMPLE ======

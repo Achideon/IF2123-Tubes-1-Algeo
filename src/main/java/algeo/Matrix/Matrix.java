@@ -38,6 +38,30 @@ public class Matrix {
     public void setElmt(int rowIdx, int colIdx, double value) {
         data[rowIdx][colIdx] = value;
     }
+
+    public void setCol(int colIdx, double[] col) {
+        if(colIdx < 0 || colIdx >= colEff) {
+            throw new IllegalArgumentException("Matrix.setCol: Indeks kolom di luar batas.");
+        }
+        if(col.length != rowEff) {
+            throw new IllegalArgumentException("Matrix.setCol: Panjang kolom harus sama dengan jumlah baris.");
+        }
+        for(int i = 0; i < rowEff; i++) {
+            data[i][colIdx] = col[i];
+        }
+    }
+
+    public double[] getCol(int colIdx) {
+        if(colIdx < 0 || colIdx >= colEff) {
+            throw new IllegalArgumentException("Matrix.getCol: Indeks kolom di luar batas.");
+        }
+        double[] col = new double[rowEff];
+        for(int i = 0; i < rowEff; i++) {
+            col[i] = data[i][colIdx];
+        }
+        return col;
+    }
+
     
     public double[][] getData() {
         double[][] copy = new double[rowEff][colEff];
