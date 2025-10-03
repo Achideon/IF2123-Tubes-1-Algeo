@@ -13,7 +13,7 @@ public class LinearSystemSolver {
 
         int leadingOneRowIdx = 0;
         for(int colIdx = 0; colIdx < colEff - 1; colIdx++){
-            Matrix reduced = RowOperation.columnReduce(result, colIdx, leadingOneRowIdx);
+            Matrix reduced = RowOperation.columnReduce(result, colIdx, leadingOneRowIdx).getKey();
             if(reduced != null){
                 result = reduced;
                 leadingOneRowIdx++;

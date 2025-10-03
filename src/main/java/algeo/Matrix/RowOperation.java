@@ -1,6 +1,7 @@
 package algeo.Matrix;
 
 import algeo.Matrix.Matrix;
+import javafx.util.Pair;
 
 public class RowOperation {
 
@@ -13,7 +14,7 @@ public class RowOperation {
         int rowEff = matrix.getRowEff();
         if(rowIdx < 0 || rowIdx >= rowEff){
             throw new IllegalArgumentException(String.format(
-                "scaleRow: Indeks matriks di luar batas 0 <= rowIdx <= %d (rowIdx = %d)", rowEff, rowIdx
+                "scaleRow: Indeks matriks di luar batas 0 <= rowIdx < %d (rowIdx = %d)", rowEff, rowIdx
             ));
         }
 
@@ -30,12 +31,12 @@ public class RowOperation {
         int rowEff = matrix.getRowEff();
         if(rowIdx1 < 0 || rowIdx1 >= rowEff){
             throw new IllegalArgumentException(String.format(
-                "swapRow: Indeks matriks di luar batas 0 <= rowIdx1 <= %d (rowIdx1 = %d)", rowEff, rowIdx1
+                "swapRow: Indeks matriks di luar batas 0 <= rowIdx1 < %d (rowIdx1 = %d)", rowEff, rowIdx1
             ));
         }
         if(rowIdx2 < 0 || rowIdx2 >= rowEff){
             throw new IllegalArgumentException(String.format(
-                "swapRow: Indeks matriks di luar batas 0 <= rowIdx2 <= %d (rowIdx2 = %d)", rowEff, rowIdx2
+                "swapRow: Indeks matriks di luar batas 0 <= rowIdx2 < %d (rowIdx2 = %d)", rowEff, rowIdx2
             ));
         }
         
@@ -54,12 +55,12 @@ public class RowOperation {
         int rowEff = matrix.getRowEff();
         if(rowIdx1 < 0 || rowIdx1 >= rowEff){
             throw new IllegalArgumentException(String.format(
-                "swapRow: Indeks matriks di luar batas 0 <= rowIdx1 <= %d (rowIdx1 = %d)", rowEff, rowIdx1
+                "swapRow: Indeks matriks di luar batas 0 <= rowIdx1 < %d (rowIdx1 = %d)", rowEff, rowIdx1
             ));
         }
         if(rowIdx2 < 0 || rowIdx2 >= rowEff){
             throw new IllegalArgumentException(String.format(
-                "swapRow: Indeks matriks di luar batas 0 <= rowIdx2 <= %d (rowIdx2 = %d)", rowEff, rowIdx2
+                "swapRow: Indeks matriks di luar batas 0 <= rowIdx2 < %d (rowIdx2 = %d)", rowEff, rowIdx2
             ));
         }
         
@@ -74,19 +75,38 @@ public class RowOperation {
         return result;
     }
 
-    public static Matrix columnReduce(Matrix matrix, int colIdx, int leadingOneRowIdx){
-        Matrix result = matrix.copyMatrix();
+    public static Pair<Matrix, Pair<Integer, Double>> columnReduce(Matrix matrix, int colIdx, int leadingOneRowIdx){
         int rowEff = matrix.getRowEff();
         int colEff = matrix.getColEff();
-        
+
+        if(colIdx < 0 || colIdx >= colEff){
+            throw new IllegalArgumentException(String.format(
+                "columnReduce: Indeks matriks di luar batas 0 <= colIdx < %d (colIdx = %d)", colEff, colIdx
+            ));
+        }
+
+        if(leadingOneRowIdx < 0 || leadingOneRowIdx >= rowEff){
+            throw new IllegalArgumentException(String.format(
+                "columnReduce: Indeks matriks di luar batas 0 <= leadingOneRowIdx < %d (leadingOneRowIdx = %d)", rowEff, leadingOneRowIdx
+            ));
+        }
+
+        Matrix result = matrix.copyMatrix();
+
         boolean foundNonZero = false;
+        int rowsSwapped = 0;
+        double scaleRowsProduct = 1;
         for(int rowIdx = leadingOneRowIdx; rowIdx < rowEff; rowIdx++){
             double elmt = result.getElmt(rowIdx, colIdx);
             if(elmt != 0){
                 foundNonZero = true;
-                result = scaleRow(result, rowIdx, (1 / matrix.getElmt(rowIdx, colIdx)));
+
+                double scale = (1 / matrix.getElmt(rowIdx, colIdx));
+                scaleRowsProduct *= scale;
+                result = scaleRow(result, rowIdx, scale);
                 if(rowIdx != leadingOneRowIdx){
                     result = swapRow(result, leadingOneRowIdx, rowIdx);
+                    rowsSwapped++;
                 }
                 break;
             }
@@ -99,6 +119,6 @@ public class RowOperation {
             result = sumScaledRow(result, rowIdx, leadingOneRowIdx, -elmt);
         }
 
-        return result;
+        return new Pair<Matrix, Pair<Integer, Double>>(result, new Pair<Integer, Double>(rowsSwapped, scaleRowsProduct));
     }
 }
