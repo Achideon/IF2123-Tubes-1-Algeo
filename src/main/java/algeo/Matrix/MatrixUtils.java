@@ -96,8 +96,20 @@ public class MatrixUtils {
     }
 
     public static void printMatrix(Matrix M) {
+        
+        if(M == null) {
+            System.out.println("Matriks null.");
+            return;
+        }
+
         int mRows = M.getRowEff();
         int nCols = M.getColEff();
+
+        if(mRows == 0 || nCols == 0) {
+            System.out.println("Matriks kosong.");
+            return;
+        }
+
         for (int i = 0; i < mRows; i++) {
             for (int j = 0; j < nCols; j++) {
                 System.out.printf("%10.3f ", M.getElmt(i, j));
