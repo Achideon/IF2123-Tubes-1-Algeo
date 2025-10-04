@@ -10,11 +10,25 @@ public class App {
     public static void main(String[] args) {
         Scanner stdin = new Scanner(System.in);
         Matrix A = MatrixUtils.readMatrix(stdin);
-        Matrix gaussJordanResult = LinearSystemSolver.gaussJordanElimination(A);
-        Matrix cramerResult = LinearSystemSolver.cramerRule(A);
-        MatrixUtils.printMatrix(gaussJordanResult);
-        MatrixUtils.printMatrix(cramerResult);
-    }
+
+        stdin.nextLine();
+        System.out.println("Masukkan simbol variabel (dipisahkan spasi): ");
+
+        String[] symbols = stdin.nextLine().split("\\s+");
+        String[] result = LinearSystemSolver.parseSolution(LinearSystemSolver.gaussJordanElimination(A), symbols);
+        
+        if(result == null){
+            System.out.println("Sistem persamaan linear tidak konsisten (tidak ada solusi)");
+        }
+        else{
+            for(int i = 0; i < result.length - 1; i++){
+                System.out.println(result[i]);
+            }
+            if(result[result.length - 1] != null){
+                System.out.println(result[result.length - 1]);
+            }
+        }
+    }    
 }
 
 // ====== MAIN GUI EXAMPLE ======
