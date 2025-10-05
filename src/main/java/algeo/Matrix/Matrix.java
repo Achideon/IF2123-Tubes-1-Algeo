@@ -45,25 +45,26 @@ public class Matrix {
         return Math.abs(a - b) < 1e-15;  /* Adjust carefully, too big or too small and everything will be buggy, computer is so stupid */
     }
 
-    public void setCol(int colIdx, double[] col) {
+    public void setCol(int colIdx, Matrix col) {
         if(colIdx < 0 || colIdx >= colEff) {
             throw new IllegalArgumentException("Matrix.setCol: Indeks kolom di luar batas.");
         }
-        if(col.length != rowEff) {
+        if(col.getRowEff() != rowEff) {
             throw new IllegalArgumentException("Matrix.setCol: Panjang kolom harus sama dengan jumlah baris.");
         }
         for(int i = 0; i < rowEff; i++) {
-            data[i][colIdx] = col[i];
+            data[i][colIdx] = col.getElmt(i, 0);
         }
     }
 
-    public double[] getCol(int colIdx) {
+    public Matrix getCol(int colIdx) {
         if(colIdx < 0 || colIdx >= colEff) {
             throw new IllegalArgumentException("Matrix.getCol: Indeks kolom di luar batas.");
         }
-        double[] col = new double[rowEff];
+
+        Matrix col = new Matrix(rowEff, 1);
         for(int i = 0; i < rowEff; i++) {
-            col[i] = data[i][colIdx];
+            col.setElmt(i, 0, data[i][colIdx]);
         }
         return col;
     }
@@ -119,7 +120,7 @@ public class Matrix {
         return result;
     }
 
-    public Matrix multiplyMatrix(Matrix M1, Matrix M2) {
+    public static Matrix multiplyMatrix(Matrix M1, Matrix M2) {
         if (M1.getColEff() != M2.getRowEff()) {
             throw new IllegalArgumentException("Matrix.multiplyMatrix: Kolom dari matriks pertama harus sama dengan jumlah baris matriks kedua.");
         }

@@ -1,6 +1,5 @@
 package algeo.Matrix;
 
-import algeo.Matrix.Matrix;
 import javafx.util.Pair;
 
 public class RowOperation {

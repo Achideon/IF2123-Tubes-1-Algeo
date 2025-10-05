@@ -2,11 +2,31 @@ package algeo.Matrix;
 
 import javafx.util.Pair;
 
-public class Determinant{
-    public static double cofExpansionMethod(Matrix M){
-        /* Error handling */
-        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Determinant.cofExpansionMethod: Matriks bukan persegi!"); // kalo gak square
-        
+public class Determinant {
+
+    public enum DetSolveMethod {
+        COFACTOR_EXPANSION,
+        ROW_REDUCTION
+    }
+
+    public static double findDet(Matrix M, DetSolveMethod method){
+        if(!M.isSquareMatrix()){
+            throw new IllegalArgumentException("Determinant.findDet: Matriks bukan matriks persegi!");
+        }
+
+        switch(method){
+            case COFACTOR_EXPANSION:
+                return cofExpansionMethod(M);
+
+            case ROW_REDUCTION:
+                return rowReductionMethod(M);
+                
+            default:
+                throw new UnsupportedOperationException("Determinant.findDet: metode tidak didukung");
+        }
+    }
+ 
+    private static double cofExpansionMethod(Matrix M){
         if(M.getColEff() == 1){
             return M.getElmt(0, 0); // Basis
         }
@@ -21,10 +41,7 @@ public class Determinant{
         return result;
     }
 
-    public static double rowReductionMethod(Matrix M){
-        /* Error handling */
-        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Determinant.rowReductionMethod: Matriks bukan persegi!"); // kalo gak square
-        
+    private static double rowReductionMethod(Matrix M){
         int row = M.getRowEff();
 
         /* Handle triangular form differently, for efficiency */

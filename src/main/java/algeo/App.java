@@ -2,20 +2,36 @@ package algeo;
 
 import java.util.Scanner;
 
-import algeo.Matrix.LinearSystemSolver;
 import algeo.Matrix.Matrix;
 import algeo.Matrix.MatrixUtils;
-import algeo.Matrix.Inverse;
-import algeo.Matrix.Determinant;
+
+import algeo.Matrix.LinearSystem;
+import algeo.Matrix.LinearSystemSolver.SolverMethod;
+import algeo.Matrix.Inverse.InvSolveMethod;
+import algeo.Matrix.Determinant.DetSolveMethod;
 
 public class App {
     public static void main(String[] args) {
         Scanner stdin = new Scanner(System.in);
         Matrix A = MatrixUtils.readMatrix(stdin);
-        System.out.println(Determinant.cofExpansionMethod(A));
-        System.out.println(Determinant.rowReductionMethod(A));
-        MatrixUtils.printMatrix(Inverse.adjoinMethod(A));
-        MatrixUtils.printMatrix(Inverse.augmentMethod(A));
+
+        stdin.nextLine();
+        System.out.println("Masukkan simbol variabel (dipisahkan spasi): ");
+
+        String[] symbols = stdin.nextLine().split("\\s+");
+        String[] result = LinearSystem.solve(A, symbols, SolverMethod.CRAMER_RULE, InvSolveMethod.AUGMENT_METHOD, DetSolveMethod.COFACTOR_EXPANSION);
+        
+        if(result == null){
+            System.out.println("Sistem persamaan linear tidak konsisten (tidak ada solusi)");
+        }
+        else{
+            for(int i = 0; i < result.length - 1; i++){
+                System.out.println(result[i]);
+            }
+            if(result[result.length - 1] != null){
+                System.out.println(result[result.length - 1]);
+            }
+        }
     }    
 }
 

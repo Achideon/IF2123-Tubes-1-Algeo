@@ -1,16 +1,35 @@
 package algeo.Matrix;
 
-import algeo.Matrix.Matrix;
-import algeo.Matrix.MatrixUtils;
+import algeo.Matrix.Determinant.DetSolveMethod;
 
-public class Inverse {
+public class Inverse extends LinearSystemSolver {
+    
+    public enum InvSolveMethod {
+        ADJOIN_METHOD,
+        AUGMENT_METHOD
+    }
 
-    public static Matrix adjoinMethod(Matrix M){
-        // Error handling
-        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Inverse.adjoinMethod: Matriks bukan matriks persegi!");
-        
+    public static Matrix findInverse(Matrix M, InvSolveMethod invMethod, DetSolveMethod detMethod){
+        if(!M.isSquareMatrix()){
+            throw new IllegalArgumentException("Inverse.findInverse: Matriks bukan matriks persegi!");
+        }
+
+        switch(invMethod){
+            case ADJOIN_METHOD:
+                return adjoinMethod(M, detMethod);
+
+            case AUGMENT_METHOD:
+                return augmentMethod(M);
+
+            default:
+                throw new UnsupportedOperationException("Inverse.findInverse: metode tidak didukung");
+        }
+    }
+
+    private static Matrix adjoinMethod(Matrix M, DetSolveMethod detMethod){   
+        double det = Determinant.findDet(M, detMethod);
+
         // No inverse exist
-        double det = Determinant.rowReductionMethod(M);
         if(Matrix.isElmtEqual(det, 0)){ /* det == 0*/
             return null;  
         } 
@@ -24,17 +43,14 @@ public class Inverse {
                 double sign = 1;
                 if((i + j) % 2 == 1) sign = -1;
 
-                double value = sign * Determinant.rowReductionMethod(M.minor(i, j));
+                double value = sign * Determinant.findDet(M.minor(i, j), detMethod);;
                 cofactor.setElmt(i, j, value);
             }
         } 
         return cofactor.transposeMatrix().scalarMultiplyMatrix(1 / det);
     }
 
-    public static Matrix augmentMethod(Matrix M){
-        // Error handling
-        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Inverse.adjoinMethod: Matriks bukan matriks persegi!");
-
+    private static Matrix augmentMethod(Matrix M){
         // Calculation
         int row = M.getRowEff();
         Matrix identity = new Matrix(row, row);
@@ -43,7 +59,7 @@ public class Inverse {
             identity.setElmt(i, i, 1.0);
         }
         
-        Matrix augmentedInverse = LinearSystemSolver.gaussJordanElimination(M.augment(identity)); /* Main calculation */
+        Matrix augmentedInverse = gaussJordanElimination(M.augment(identity)); /* Main calculation */
 
         Matrix result = new Matrix(row, row);
         Matrix checkIdentity = new Matrix(row, row);
