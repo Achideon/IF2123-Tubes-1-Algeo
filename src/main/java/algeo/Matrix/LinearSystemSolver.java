@@ -51,11 +51,12 @@ public class LinearSystemSolver {
         /* Tahap 2: reduksi kolom secara "mundur", sehingga semua elemen diatas leading one suatu baris akan bernilai nol */
         for(int rowIdx = rowEff - 1; rowIdx >= 1; rowIdx--){
             int colIdx = 0;
-            while(colIdx < colEff - 1 && result.getElmt(rowIdx, colIdx) == 0) colIdx++;
+            while(colIdx < colEff - 1 && Matrix.isElmtEqual(result.getElmt(rowIdx, colIdx), 0)) colIdx++;
 
-            if(colIdx < colEff - 1 && result.getElmt(rowIdx, colIdx) == 1){
+            if(colIdx < colEff - 1 && Matrix.isElmtEqual(result.getElmt(rowIdx, colIdx), 1)){
                 for(int i = rowIdx - 1; i >= 0; i--){
                     result = RowOperation.sumScaledRow(result, i, rowIdx, -result.getElmt(i, colIdx));
+                    
                 }
             }
         }
@@ -92,7 +93,7 @@ public class LinearSystemSolver {
         Determinant det = new Determinant();
         double detCoeff = det.cofExpansionMethod(coeffMatrix);
 
-        if(detCoeff == 0) return new Matrix(0, 0); /* Jika determinan utamanya bernilai nol, maka akan mengembalikan matriks kosong */
+        if(Matrix.isElmtEqual(detCoeff, 0)) return new Matrix(0, 0); /* Jika determinan utamanya bernilai nol, maka akan mengembalikan matriks kosong */
 
         /* Tahap 3: menghitung nilai dari setiap variabel dengan mengganti kolom pada matriks koefisien dengan vektor konstanta */
         Matrix result = new Matrix(rowEff, 1);
@@ -147,10 +148,10 @@ public class LinearSystemSolver {
         
         for(int rowIdx = rowEff - 1; rowIdx >= 0; rowIdx--){
             int colIdx = 0;
-            while(colIdx < colEff - 1 && result.getElmt(rowIdx, colIdx) == 0) colIdx++;
+            while(colIdx < colEff - 1 && Matrix.isElmtEqual(result.getElmt(rowIdx, colIdx), 0)) colIdx++;
 
             if(colIdx == colEff - 1){
-                if(result.getElmt(rowIdx, colIdx) != 0) return null;
+                if(!Matrix.isElmtEqual(result.getElmt(rowIdx, colIdx), 0)) return null;
             }
             else{
                 HashMap<String, Double> currVarMap = symbolicValue.get(colIdx);
@@ -159,7 +160,7 @@ public class LinearSystemSolver {
                 for(int j = colIdx + 1; j < colEff - 1; j++){
                     HashMap<String, Double> otherVarMap = symbolicValue.get(j);
                     double currElmt = result.getElmt(rowIdx, j);
-                    if(currElmt != 0){
+                    if(!Matrix.isElmtEqual(currElmt, 0)){
                         if(otherVarMap.isEmpty()){
                             String newFreeVar = String.format("t%d", freeVarIdx);
                             freeVarIdx++;
@@ -202,7 +203,7 @@ public class LinearSystemSolver {
             boolean firstTermToWrite = true;
             if(currMap.containsKey("")){
                 double constant = currMap.get("");
-                if(constant != 0){
+                if(!Matrix.isElmtEqual(constant, 0)){
                     tempString.append(String.format(" %.3f", constant));
                     currMap.remove("");
                     firstTermToWrite = false;
@@ -213,16 +214,16 @@ public class LinearSystemSolver {
                 String varSymbol = entry.getKey();
                 double varCoeff = entry.getValue();
 
-                if(varCoeff == 0) continue;
+                if(Matrix.isElmtEqual(varCoeff, 0)) continue;
                 
                 if(firstTermToWrite){
-                    if(varCoeff == 1){
+                    if(Matrix.isElmtEqual(varCoeff, 1)){ /* varCoeff == 1 */
                         tempString.append(String.format(" %s", varSymbol));
                     }
                     else if(varCoeff > 0){
                         tempString.append(String.format(" %.3f * %s", varCoeff, varSymbol));
                     }
-                    else if(varCoeff != -1){
+                    else if(!Matrix.isElmtEqual(varCoeff, -1)){ /* varCoeff != -1 */
                         tempString.append(String.format(" -%.3f * %s", -varCoeff, varSymbol));
                     }
                     else{
@@ -231,13 +232,13 @@ public class LinearSystemSolver {
                     firstTermToWrite = false;
                 }
                 else{
-                    if(varCoeff == 1){
+                    if(Matrix.isElmtEqual(varCoeff, 1)){ /* varCoeff == 1 */
                         tempString.append(String.format(" + %s", varSymbol));
                     }
                     else if(varCoeff > 0){
                         tempString.append(String.format(" + %.3f * %s", varCoeff, varSymbol));
                     }
-                    else if(varCoeff != -1){
+                    else if(!Matrix.isElmtEqual(varCoeff, -1)){ /* varCoeff != -1 */
                         tempString.append(String.format(" - %.3f * %s", -varCoeff, varSymbol));
                     }
                     else{

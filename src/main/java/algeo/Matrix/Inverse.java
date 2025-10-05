@@ -1,53 +1,63 @@
 package algeo.Matrix;
 
+import algeo.Matrix.Matrix;
+import algeo.Matrix.MatrixUtils;
+
 public class Inverse {
+
     public static Matrix adjoinMethod(Matrix M){
-        int row = M.getRowEff();
-        Matrix cofactor = new Matrix(row, row);
+        // Error handling
+        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Inverse.adjoinMethod: Matriks bukan matriks persegi!");
         
-        // error handling
-        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Matriks bukan persegi!");
-        if(Determinant.cofExpansionMethod(M) == 0){
-            System.out.println("Matriks tidak memiliki invers");
+        // No inverse exist
+        double det = Determinant.rowReductionMethod(M);
+        if(Matrix.isElmtEqual(det, 0)){ /* det == 0*/
             return null;  
         } 
 
-        // calculation
+        // Calculation
+        int row = M.getRowEff();
+        Matrix cofactor = new Matrix(row, row);
+
         for(int i = 0; i < row; i++){
             for(int j = 0; j < row; j++){
-                int sign = 1;
+                double sign = 1;
                 if((i + j) % 2 == 1) sign = -1;
 
-                double value = sign * Determinant.cofExpansionMethod(M.minor(i,j));
+                double value = sign * Determinant.rowReductionMethod(M.minor(i, j));
                 cofactor.setElmt(i, j, value);
             }
-        } return cofactor.transposeMatrix().scalarMultiplyMatrix(1 / Determinant.cofExpansionMethod(M));
+        } 
+        return cofactor.transposeMatrix().scalarMultiplyMatrix(1 / det);
     }
 
     public static Matrix augmentMethod(Matrix M){
+        // Error handling
+        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Inverse.adjoinMethod: Matriks bukan matriks persegi!");
+
+        // Calculation
         int row = M.getRowEff();
         Matrix identity = new Matrix(row, row);
-        
-        // error handling
-        if(!M.isSquareMatrix()) throw new IllegalArgumentException("Matriks bukan persegi!");
-        if(Determinant.cofExpansionMethod(M) == 0){
-            System.out.println("Matriks tidak memiliki invers");
-            return null;  
-        } 
 
         for(int i = 0; i < row; i++){
-            for(int j = 0; j < row; j++){
-                if(i != j) identity.setElmt(i,j,0);
-                else identity.setElmt(i,j,1);
-            }
+            identity.setElmt(i, i, 1.0);
         }
         
-        Matrix augmentedInverse = LinearSystemSolver.gaussJordanElimination(M.augment(identity));
+        Matrix augmentedInverse = LinearSystemSolver.gaussJordanElimination(M.augment(identity)); /* Main calculation */
+
         Matrix result = new Matrix(row, row);
+        Matrix checkIdentity = new Matrix(row, row);
         for(int i = 0; i < row; i++){
             for(int j = 0; j < row; j++){
+                checkIdentity.setElmt(i, j, augmentedInverse.getElmt(i, j));
                 result.setElmt(i, j, augmentedInverse.getElmt(i, j + row));
             }
-        } return result;
+        } 
+
+        /* If the "left-half" of augmented result is not an identity matrix, then no inverse exist */
+        if(!checkIdentity.isIdentityMatrix()){
+            return null;
+        }
+        return result;
     }
 }

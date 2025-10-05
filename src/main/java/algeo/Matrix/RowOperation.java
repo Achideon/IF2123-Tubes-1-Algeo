@@ -16,7 +16,7 @@ public class RowOperation {
      *  @return matrix baru dengan baris yang telah dioperasikan
      */
     public static Matrix scaleRow(Matrix matrix, int rowIdx, double scale){
-        if(scale == 0){
+        if(Matrix.isElmtEqual(scale, 0)){ /* scale == 0 */
              throw new IllegalArgumentException(String.format(
                 "scaleRow: skalar tidak boleh bernilai 0"
             ));
@@ -172,7 +172,7 @@ public class RowOperation {
         double scaleRowsProduct = 1;
         for(int rowIdx = leadingOneRowIdx; rowIdx < rowEff; rowIdx++){
             double elmt = result.getElmt(rowIdx, colIdx);
-            if(elmt != 0){
+            if(!Matrix.isElmtEqual(elmt, 0)){ /* elmt != 0 */
                 foundNonZero = true;
 
                 double scale = (1 / matrix.getElmt(rowIdx, colIdx));

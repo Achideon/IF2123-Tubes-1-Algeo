@@ -1,5 +1,7 @@
 package algeo.Matrix;
 
+import java.lang.Math;
+
 public class Matrix {
 
     private int rowEff;
@@ -37,6 +39,10 @@ public class Matrix {
 
     public void setElmt(int rowIdx, int colIdx, double value) {
         data[rowIdx][colIdx] = value;
+    }
+
+    public static boolean isElmtEqual(double a, double b){
+        return Math.abs(a - b) < 1e-15;  /* Adjust carefully, too big or too small and everything will be buggy, computer is so stupid */
     }
 
     public void setCol(int colIdx, double[] col) {
@@ -172,7 +178,7 @@ public class Matrix {
         }
         for (int i = 0; i < M1.getRowEff(); i++) {
             for (int j = 0; j < M1.getColEff(); j++) {
-                if (M1.getElmt(i, j) != M2.getElmt(i, j)) {
+                if (!isElmtEqual(M1.getElmt(i, j), M2.getElmt(i, j))) {
                     return false;
                 }
             }
@@ -189,7 +195,7 @@ public class Matrix {
         }
         for (int i = 0; i < rowEff; i++) {
             for (int j = 0; j < colEff; j++) {
-                if (data[i][j] != data[j][i]) {
+                if (!isElmtEqual(data[i][j], data[j][i])) {
                     return false;
                 }
             }
@@ -203,9 +209,9 @@ public class Matrix {
         }
         for (int i = 0; i < rowEff; i++) {
             for (int j = 0; j < colEff; j++) {
-                if (i == j && data[i][j] != 1) {
+                if (i == j && !isElmtEqual(data[i][j], 1)) {
                     return false;
-                } else if (i != j && data[i][j] != 0) {
+                } else if (i != j && !isElmtEqual(data[i][j], 0)) {
                     return false;
                 }
             }
@@ -216,7 +222,7 @@ public class Matrix {
     public boolean isZeroMatrix() {
         for (int i = 0; i < rowEff; i++) {
             for (int j = 0; j < colEff; j++) {
-                if (data[i][j] != 0) {
+                if (!isElmtEqual(data[i][j], 0)) {
                     return false;
                 }
             }
@@ -230,12 +236,36 @@ public class Matrix {
         }
         for (int i = 0; i < rowEff; i++) {
             for (int j = 0; j < colEff; j++) {
-                if (i != j && data[i][j] != 0) {
+                if (i != j && !isElmtEqual(data[i][j], 0)) {
                     return false;
                 }
             }
         }
         return true;
+    }
+
+    public boolean isLowerTriangular(){
+        if(!isSquareMatrix()) return false;
+        for(int i = 0; i < rowEff; i++){
+            for(int j = i + 1; j < colEff; j++){
+                if(!isElmtEqual(data[i][j], 0)) return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean isUpperTriangular(){
+        if(!isSquareMatrix()) return false;
+        for(int i = 0; i < rowEff; i++){
+            for(int j = 0; j < i; j++){
+                if(!isElmtEqual(data[i][j], 0)) return false;
+            }
+        }
+        return true;
+    }
+
+    public boolean isTriangular(){
+        return isUpperTriangular() || isLowerTriangular();
     }
 
     public Matrix minor(int row, int col){
